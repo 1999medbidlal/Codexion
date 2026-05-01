@@ -1,7 +1,7 @@
 Name = codexion
 CFLAGS = -Wall -Wextra -Werror -pthread -g
 CFILES = codexion.c 1-parsing.c  2-initiation.c 3-simulation.c\
-		 4-scheduler.c 5-nex_scheduler.c 6-ft_monitor.c
+		 4-scheduler.c 5-helper_fun.c 6-ft_monitor.c
 OFILES = $(CFILES:.c=.o)
 
 all : $(Name)
