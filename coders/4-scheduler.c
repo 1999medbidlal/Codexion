@@ -6,22 +6,11 @@
 /*   By: mbidlal <mbidlal@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/23 15:31:23 by mbidlal           #+#    #+#             */
-/*   Updated: 2026/05/01 17:33:48 by mbidlal          ###   ########.fr       */
+/*   Updated: 2026/05/10 01:57:27 by mbidlal          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_codexion.h"
-
-void	get_dongle_order(t_coder *c, t_dongles **first, t_dongles **second)
-{
-	*first = c->right_dongle;
-	*second = c->left_dongle;
-	if (c->id % 2 == 0)
-	{
-		*first = c->left_dongle;
-		*second = c->right_dongle;
-	}
-}
 
 void	ft_pop_queue(t_dongles *dongle)
 {
@@ -55,17 +44,17 @@ void	ft_pop_queue(t_dongles *dongle)
 void	ft_add_to_queue(t_coder *c, t_dongles *dongle)
 {
 	long	i;
-	long	first;
-	long	last;
+	long	child;
+	long	parent;
 
 	dongle->waiting.size += 1;
 	dongle->waiting.coders[dongle->waiting.size - 1] = c;
 	i = dongle->waiting.size - 1;
 	while (i > 0)
 	{
-		first = dongle->waiting.coders[(i - 1) / 2]->request_time;
-		last = dongle->waiting.coders[i]->request_time;
-		if (first > last)
+		parent = dongle->waiting.coders[(i - 1) / 2]->request_time;
+		child = dongle->waiting.coders[i]->request_time;
+		if (parent > child)
 		{
 			ft_swap(&dongle->waiting.coders[i], &dongle->waiting.coders[(i - 1)
 				/ 2]);
@@ -76,28 +65,46 @@ void	ft_add_to_queue(t_coder *c, t_dongles *dongle)
 	}
 }
 
-int	take_dongles(t_coder *c, t_dongles *d)
+long	choice_scheduler(t_coder *c)
 {
-	pthread_mutex_lock(&d->lock);
 	if (c->sim->params->is_edf)
 	{
-		c->request_time = ft_read_safe(&c->sim->share_mutex, &c->first_compile)
-			+ c->sim->params->time_to_burnout;
+		ft_change_value(&c->sim->share_mutex, &c->request_time,
+			ft_read_safe(&c->sim->share_mutex, &c->last_comile)
+			+ c->sim->params->time_to_burnout);
+		return (c->request_time);
 	}
 	else
+	{
 		ft_change_value(&c->sim->share_mutex, &c->request_time, ft_get_time());
+		return (c->request_time);
+	}
+}
+
+int	take_dongles(t_coder *c, t_dongles *d)
+{
+	choice_scheduler(c);
+	pthread_mutex_lock(&d->lock);
 	ft_add_to_queue(c, d);
-	while (d->waiting.coders[0] != c || !d->is_available)
+	while (d->waiting.coders[0] != c || !d->is_available
+		|| ft_get_time() < d->available_at)
 	{
 		if (ft_read_safe(&c->sim->share_mutex, &c->sim->burned_out))
 			return (pthread_mutex_unlock(&d->lock), 1);
-		pthread_cond_wait(&d->cond, &d->lock);
+		if (d->waiting.coders[0] == c && d->is_available
+			&& ft_get_time() < d->available_at)
+		{
+			pthread_mutex_unlock(&d->lock);
+			if (ft_sleep(d->available_at - ft_get_time(), c->sim))
+				return (1);
+			pthread_mutex_lock(&d->lock);
+		}
+		else
+			pthread_cond_wait(&d->cond, &d->lock);
 	}
 	d->is_available = 0;
+	ft_pop_queue(d);
 	pthread_mutex_unlock(&d->lock);
-	while (ft_get_time() - ft_read_safe(&d->lock,
-			&d->available_at) < c->sim->params->dongle_cooldown)
-		ft_sleep(1, c->sim);
 	ft_print_log(c, "has taken a dongle");
 	return (0);
 }
@@ -105,15 +112,15 @@ int	take_dongles(t_coder *c, t_dongles *d)
 void	ft_put_dongles(t_coder *c)
 {
 	pthread_mutex_lock(&c->left_dongle->lock);
-	ft_pop_queue(c->left_dongle);
 	c->left_dongle->is_available = 1;
-	c->left_dongle->available_at = ft_get_time();
+	c->left_dongle->available_at = ft_get_time()
+		+ c->sim->params->dongle_cooldown;
 	pthread_cond_broadcast(&c->left_dongle->cond);
 	pthread_mutex_unlock(&c->left_dongle->lock);
 	pthread_mutex_lock(&c->right_dongle->lock);
-	ft_pop_queue(c->right_dongle);
 	c->right_dongle->is_available = 1;
-	c->right_dongle->available_at = ft_get_time();
+	c->right_dongle->available_at = ft_get_time()
+		+ c->sim->params->dongle_cooldown;
 	pthread_cond_broadcast(&c->right_dongle->cond);
 	pthread_mutex_unlock(&c->right_dongle->lock);
 }

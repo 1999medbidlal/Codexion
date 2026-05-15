@@ -6,7 +6,7 @@
 /*   By: mbidlal <mbidlal@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/26 19:21:10 by mbidlal           #+#    #+#             */
-/*   Updated: 2026/05/01 17:17:14 by mbidlal          ###   ########.fr       */
+/*   Updated: 2026/05/10 01:25:11 by mbidlal          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ static int	check_burned_out(t_coder *c)
 {
 	long	last_time;
 
-	last_time = ft_read_safe(&c->sim->share_mutex, &c->first_compile);
+	last_time = ft_read_safe(&c->sim->share_mutex, &c->last_comile);
 	if (ft_get_time() - last_time >= c->sim->params->time_to_burnout)
 		return (1);
 	return (0);

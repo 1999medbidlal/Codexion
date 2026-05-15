@@ -6,7 +6,7 @@
 /*   By: mbidlal <mbidlal@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 17:20:58 by mbidlal           #+#    #+#             */
-/*   Updated: 2026/05/01 17:31:34 by mbidlal          ###   ########.fr       */
+/*   Updated: 2026/05/11 17:23:57 by mbidlal          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ typedef struct s_coder
 	pthread_t				thread;
 	t_dongles				*left_dongle;
 	t_dongles				*right_dongle;
-	long					first_compile;
+	long					last_comile;
 	long					compile_count;
 	long					request_time;
 	t_sim					*sim;
@@ -84,8 +84,6 @@ typedef struct s_sim
 }							t_sim;
 
 //------------- 1 - parcing -------------------
-long						ft_atoi(char *str);
-int							ft_init_params(char **arr, t_params *params);
 int							valid_parameter(int ac, char **av, t_params *p);
 
 //------------- 2 - initiation ---------------
@@ -98,8 +96,6 @@ t_coder						*ft_init_coder(t_sim *sim);
 int							ft_simulation(t_sim *sim);
 
 //------------ 4-scheduler -----------------
-void						get_dongle_order(t_coder *c, t_dongles **first,
-								t_dongles **second);
 int							take_dongles(t_coder *c, t_dongles *d);
 void						ft_put_dongles(t_coder *c);
 
@@ -115,5 +111,7 @@ void						ft_change_value(pthread_mutex_t *lock, long *value,
 								long change);
 void						*ft_monitor(void *args);
 //---------- codexion ---------------
+void						get_dongle_order(t_coder *c, t_dongles **first,
+								t_dongles **second);
 void						ft_destroy(t_sim *s);
 #endif

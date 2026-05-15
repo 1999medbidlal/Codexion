@@ -6,11 +6,22 @@
 /*   By: mbidlal <mbidlal@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 17:30:31 by mbidlal           #+#    #+#             */
-/*   Updated: 2026/05/01 17:16:43 by mbidlal          ###   ########.fr       */
+/*   Updated: 2026/05/10 01:17:03 by mbidlal          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_codexion.h"
+
+void	get_dongle_order(t_coder *c, t_dongles **first, t_dongles **second)
+{
+	*first = c->right_dongle;
+	*second = c->left_dongle;
+	if (c->id % 2 == 0)
+	{
+		*first = c->left_dongle;
+		*second = c->right_dongle;
+	}
+}
 
 void	ft_destroy(t_sim *s)
 {

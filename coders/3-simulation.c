@@ -6,7 +6,7 @@
 /*   By: mbidlal <mbidlal@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/19 20:07:18 by mbidlal           #+#    #+#             */
-/*   Updated: 2026/05/01 17:01:01 by mbidlal          ###   ########.fr       */
+/*   Updated: 2026/05/10 17:02:47 by mbidlal          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ int	ft_cycle_life(t_coder *c, t_dongles *first, t_dongles *second)
 		return (ft_sleep(c->sim->params->time_to_burnout + 20, c->sim), 1);
 	if (take_dongles(c, second))
 		return (1);
-	ft_change_value(&c->sim->share_mutex, &c->first_compile, ft_get_time());
+	ft_change_value(&c->sim->share_mutex, &c->last_comile, ft_get_time());
 	ft_print_log(c, "is compiling");
 	if (ft_sleep(c->sim->params->time_to_compile, c->sim))
 		return (ft_put_dongles(c), 1);
